@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatBox · محادثات تفاعلية</title>
+  <!-- Google Fonts: Cairo + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #2d2d44);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .chat-app {
+      max-width: 1400px;
+      width: 100%;
+      height: 90vh;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border-radius: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      display: flex;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* ===== القائمة الجانبية ===== */
+    .sidebar {
+      width: 350px;
+      background: rgba(0, 0, 0, 0.2);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .user-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      position: relative;
+    }
+
+    .online-status {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 12px;
+      height: 12px;
+      background: #4CAF50;
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+
+    .user-info h3 {
+      color: white;
+      font-size: 1.1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .user-info p {
+      color: #4CAF50;
+      font-size: 0.9rem;
+    }
+
+    .search-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 30px;
+      padding: 0.8rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .search-box i {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      color: white;
+      font-family: 'Cairo', sans-serif;
+      width: 100%;
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* تبويبات المحادثات */
+    .chat-tabs {
+      display: flex;
+      padding: 1rem;
+      gap: 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: none;
+      color: rgba(255, 255, 255, 0.5);
+      padding: 0.8rem;
+      border-radius: 20px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    /* قائمة المحادثات */
+    .chats-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 0.5rem;
+      position: relative;
+    }
+
+    .chat-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .chat-item.active {
+      background: rgba(102, 126, 234, 0.2);
+      border: 1px solid rgba(102, 126, 234, 0.3);
+    }
+
+    .chat-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .group-avatar {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    }
+
+    .chat-info {
+      flex: 1;
+    }
+
+    .chat-name {
+      color: white;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .chat-name i {
+      font-size: 0.8rem;
+      color: #4CAF50;
+    }
+
+    .last-message {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
+    }
+
+    .chat-time {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      color: rgba(255, 255, 255, 0.3);
+      font-size: 0.8rem;
+    }
+
+    .unread-badge {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      background: #ff4757;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    /* ===== منطقة المحادثة الرئيسية ===== */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .chat-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+    }
+
+    .header-details h2 {
+      color: white;
+      font-size: 1.2rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .header-details p {
+      color: #4CAF50;
+      font-size: 0.9rem;
+    }
+
+    .chat-actions {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .action-btn:hover {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    /* منطقة الرسائل */
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .message {
+      display: flex;
+      gap: 1rem;
+      max-width: 70%;
+    }
+
+    .message.sent {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .message-content {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 1rem;
+      border-radius: 20px;
+      border-top-right-radius: 0;
+      position: relative;
+    }
+
+    .message.sent .message-content {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-top-right-radius: 20px;
+      border-top-left-radius: 0;
+    }
+
+    .message-text {
+      color: white;
+      margin-bottom: 0.3rem;
+      line-height: 1.6;
+    }
+
+    .message-image {
+      max-width: 200px;
+      border-radius: 10px;
+      margin-top: 0.5rem;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .message-image:hover {
+      transform: scale(1.05);
+    }
+
+    .message-time {
+      color: rgba(255, 255, 255, 0.3);
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .message.sent .message-time {
+      justify-content: flex-end;
+    }
+
+    /* رسالة الصور */
+    .image-message {
+      background: transparent;
+      padding: 0;
+    }
+
+    .image-message .message-content {
+      background: transparent;
+      padding: 0;
+    }
+
+    /* منطقة الإدخال */
+    .message-input-area {
+      padding: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .input-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .input-action-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: white;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1.2rem;
+    }
+
+    .input-action-btn:hover {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .message-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      border-radius: 30px;
+      padding: 1rem 1.5rem;
+      color: white;
+      font-family: 'Cairo', sans-serif;
+      outline: none;
+    }
+
+    .message-input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .send-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1.2rem;
+    }
+
+    .send-btn:hover {
+      transform: scale(1.1);
+    }
+
+    /* مودال عرض الصورة */
+    .image-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-modal.active {
+      display: flex;
+    }
+
+    .image-modal img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 10px;
+    }
+
+    .image-modal-close {
+      position: absolute;
+      top: 2rem;
+      right: 2rem;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 3rem;
+      cursor: pointer;
+    }
+
+    /* Scrollbar مخصص */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 10px;
+    }
+
+    /* تصغير الصور المصغرة */
+    .thumbnail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .thumbnail {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      object-fit: cover;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .thumbnail:hover {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-app">
+    <!-- القائمة الجانبية -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="user-profile">
+          <div class="user-avatar">
+            <i class="fas fa-user"></i>
+            <span class="online-status"></span>
+          </div>
+          <div class="user-info">
+            <h3>أحمد محمد</h3>
+            <p><i class="fas fa-circle" style="font-size: 0.5rem; margin-left: 0.3rem;"></i> متصل الآن</p>
+          </div>
+        </div>
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="ابحث في المحادثات...">
+        </div>
+      </div>
+
+      <div class="chat-tabs">
+        <button class="tab-btn active" onclick="switchTab('individual')">
+          <i class="fas fa-user"></i>
+          <span>أفراد</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('groups')">
+          <i class="fas fa-users"></i>
+          <span>مجموعات</span>
+        </button>
+      </div>
+
+      <div class="chats-list" id="chatsList">
+        <!-- سيتم إضافة المحادثات هنا عبر JavaScript -->
+      </div>
+    </div>
+
+    <!-- منطقة المحادثة الرئيسية -->
+    <div class="chat-main">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <div class="header-avatar" id="currentChatAvatar">S</div>
+          <div class="header-details">
+            <h2 id="currentChatName">سارة أحمد</h2>
+            <p id="currentChatStatus"><i class="fas fa-circle" style="font-size: 0.5rem; margin-left: 0.3rem; color: #4CAF50;"></i> متصلة الآن</p>
+          </div>
+        </div>
+        <div class="chat-actions">
+          <button class="action-btn"><i class="fas fa-phone"></i></button>
+          <button class="action-btn"><i class="fas fa-video"></i></button>
+          <button class="action-btn"><i class="fas fa-info-circle"></i></button>
+        </div>
+      </div>
+
+      <div class="messages-area" id="messagesArea">
+        <!-- الرسائل تظهر هنا -->
+      </div>
+
+      <div class="message-input-area">
+        <div class="input-actions">
+          <button class="input-action-btn" onclick="document.getElementById('imageInput').click()">
+            <i class="fas fa-image"></i>
+          </button>
+          <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+          <button class="input-action-btn"><i class="fas fa-smile"></i></button>
+          <button class="input-action-btn"><i class="fas fa-paperclip"></i></button>
+        </div>
+        <input type="text" class="message-input" id="messageInput" placeholder="اكتب رسالتك هنا..." onkeypress="handleKeyPress(event)">
+        <button class="send-btn" onclick="sendMessage()">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال عرض الصورة -->
+  <div class="image-modal" id="imageModal" onclick="closeImageModal()">
+    <button class="image-modal-close">&times;</button>
+    <img id="modalImage" src="" alt="">
+  </div>
+
+  <script>
+    // بيانات المحادثات
+    const chats = {
+      individual: [
+        {
+          id: 1,
+          name: 'سارة أحمد',
+          avatar: 'S',
+          status: 'online',
+          lastMessage: 'مرحباً، كيف حالك؟',
+          time: '10:30',
+          unread: 2,
+          messages: [
+            { id: 1, text: 'مرحباً أحمد! كيف حالك؟', sent: false, time: '10:00', avatar: 'S' },
+            { id: 2, text: 'الحمد لله، بخير. كيف أنت؟', sent: true, time: '10:05', avatar: 'A' },
+            { id: 3, text: 'بخير الحمد لله. هل رأيت التصميم الجديد؟', sent: false, time: '10:30', avatar: 'S' }
+          ]
+        },
+        {
+          id: 2,
+          name: 'محمد علي',
+          avatar: 'M',
+          status: 'offline',
+          lastMessage: 'شكراً جزيلاً',
+          time: '09:15',
+          unread: 0,
+          messages: [
+            { id: 1, text: 'السلام عليكم', sent: false, time: '09:00', avatar: 'M' },
+            { id: 2, text: 'وعليكم السلام، كيف يمكنني مساعدتك؟', sent: true, time: '09:10', avatar: 'A' },
+            { id: 3, text: 'شكراً جزيلاً على المساعدة', sent: false, time: '09:15', avatar: 'M' }
+          ]
+        },
+        {
+          id: 3,
+          name: 'فاطمة الزهراء',
+          avatar: 'F',
+          status: 'online',
+          lastMessage: 'يمكننا الاجتماع غداً',
+          time: '11:45',
+          unread: 3,
+          messages: [
+            { id: 1, text: 'صباح الخير', sent: false, time: '11:30', avatar: 'F' },
+            { id: 2, text: 'صباح النور', sent: true, time: '11:35', avatar: 'A' },
+            { id: 3, text: 'هل يمكننا الاجتماع غداً لمناقشة المشروع؟', sent: false, time: '11:45', avatar: 'F' }
+          ]
+        }
+      ],
+      groups: [
+        {
+          id: 4,
+          name: 'فريق التطوير',
+          avatar: '👥',
+          isGroup: true,
+          members: 8,
+          lastMessage: 'أحمد: تم رفع الكود',
+          time: '12:00',
+          unread: 5,
+          messages: [
+            { id: 1, text: 'مرحباً فريق', sent: false, time: '11:00', avatar: 'S', sender: 'سارة' },
+            { id: 2, text: 'تم رفع الكود على GitHub', sent: true, time: '11:30', avatar: 'A', sender: 'أحمد' },
+            { id: 3, text: 'شكراً جزيلاً للجميع', sent: false, time: '12:00', avatar: 'M', sender: 'محمد' }
+          ]
+        },
+        {
+          id: 5,
+          name: 'عائلة الأحبة',
+          avatar: '👪',
+          isGroup: true,
+          members: 12,
+          lastMessage: 'أمي: متى ستزورونا؟',
+          time: '08:20',
+          unread: 2,
+          messages: [
+            { id: 1, text: 'صباح الخير للعائلة', sent: false, time: '08:00', avatar: 'M', sender: 'أمي' },
+            { id: 2, text: 'متى ستزورونا هذا الأسبوع؟', sent: false, time: '08:20', avatar: 'M', sender: 'أمي' }
+          ]
+        }
+      ]
+    };
+
+    let currentChat = chats.individual[0];
+    let currentTab = 'individual';
+
+    // عرض قائمة المحادثات
+    function displayChats() {
+      const chatsList = document.getElementById('chatsList');
+      const chatData = chats[currentTab];
+      
+      let html = '';
+      chatData.forEach(chat => {
+        const statusColor = chat.status === 'online' ? '#4CAF50' : '#9e9e9e';
+        const statusText = chat.status === 'online' ? 'متصل الآن' : 'آخر ظهور منذ 5 دقائق';
+        
+        html += `
+          <div class="chat-item ${chat.id === currentChat.id ? 'active' : ''}" onclick="switchChat(${chat.id})">
+            <div class="chat-avatar ${chat.isGroup ? 'group-avatar' : ''}">
+              ${chat.avatar}
+              ${!chat.isGroup && chat.status === 'online' ? '<span class="online-status" style="background: #4CAF50;"></span>' : ''}
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">
+                ${chat.name}
+                ${chat.isGroup ? `<i class="fas fa-users" style="color: #667eea; font-size: 0.8rem;"></i>` : ''}
+              </div>
+              <div class="last-message">${chat.lastMessage}</div>
+            </div>
+            <div class="chat-time">${chat.time}</div>
+            ${chat.unread > 0 ? `<div class="unread-badge">${chat.unread}</div>` : ''}
+          </div>
+        `;
+      });
+      
+      chatsList.innerHTML = html;
+    }
+
+    // تبديل التبويب
+    function switchTab(tab) {
+      currentTab = tab;
+      
+      // تحديث شكل الأزرار
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.closest('.tab-btn').classList.add('active');
+      
+      // عرض المحادثات
+      currentChat = chats[tab][0];
+      displayChats();
+      updateChatHeader();
+      displayMessages();
+    }
+
+    // تبديل المحادثة
+    function switchChat(chatId) {
+      const chatData = chats[currentTab];
+      currentChat = chatData.find(c => c.id === chatId);
+      
+      displayChats();
+      updateChatHeader();
+      displayMessages();
+    }
+
+    // تحديث رأس المحادثة
+    function updateChatHeader() {
+      document.getElementById('currentChatAvatar').textContent = currentChat.avatar;
+      document.getElementById('currentChatName').textContent = currentChat.name;
+      
+      const statusElement = document.getElementById('currentChatStatus');
+      if (currentChat.isGroup) {
+        statusElement.innerHTML = `<i class="fas fa-users" style="margin-left: 0.3rem;"></i> ${currentChat.members} أعضاء`;
+      } else {
+        const statusColor = currentChat.status === 'online' ? '#4CAF50' : '#9e9e9e';
+        const statusText = currentChat.status === 'online' ? 'متصل الآن' : 'آخر ظهور منذ 5 دقائق';
+        statusElement.innerHTML = `<i class="fas fa-circle" style="font-size: 0.5rem; margin-left: 0.3rem; color: ${statusColor};"></i> ${statusText}`;
+      }
+    }
+
+    // عرض الرسائل
+    function displayMessages() {
+      const messagesArea = document.getElementById('messagesArea');
+      
+      let html = '';
+      currentChat.messages.forEach(msg => {
+        const messageClass = msg.sent ? 'sent' : 'received';
+        
+        html += `
+          <div class="message ${messageClass}">
+            <div class="message-avatar">${msg.avatar}</div>
+            <div class="message-content">
+              ${msg.sender ? `<div style="color: #667eea; font-size: 0.8rem; margin-bottom: 0.2rem;">${msg.sender}</div>` : ''}
+              <div class="message-text">${msg.text}</div>
+              <div class="message-time">
+                <i class="far fa-clock"></i> ${msg.time}
+                ${msg.sent ? '<i class="fas fa-check-double" style="margin-right: 0.3rem; color: #4CAF50;"></i>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      
+      messagesArea.innerHTML = html;
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    // إرسال رسالة نصية
+    function sendMessage() {
+      const input = document.getElementById('messageInput');
+      const text = input.value.trim();
+      
+      if (text) {
+        const newMessage = {
+          id: currentChat.messages.length + 1,
+          text: text,
+          sent: true,
+          time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+          avatar: 'A'
+        };
+        
+        currentChat.messages.push(newMessage);
+        displayMessages();
+        input.value = '';
+        
+        // محاكاة رد آلي بعد ثانيتين
+        setTimeout(() => {
+          const reply = {
+            id: currentChat.messages.length + 1,
+            text: 'شكراً لرسالتك! سأرد عليك قريباً 😊',
+            sent: false,
+            time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+            avatar: currentChat.avatar
+          };
+          currentChat.messages.push(reply);
+          displayMessages();
+        }, 2000);
+      }
+    }
+
+    // معالجة الضغط على Enter
+    function handleKeyPress(event) {
+      if (event.key === 'Enter') {
+        sendMessage();
+      }
+    }
+
+    // رفع صورة
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+          // إضافة رسالة الصورة
+          const newMessage = {
+            id: currentChat.messages.length + 1,
+            type: 'image',
+            imageUrl: e.target.result,
+            sent: true,
+            time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+            avatar: 'A'
+          };
+          
+          currentChat.messages.push(newMessage);
+          displayMessages();
+          
+          // محاكاة رد بصورة
+          setTimeout(() => {
+            const reply = {
+              id: currentChat.messages.length + 1,
+              type: 'image',
+              imageUrl: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=500',
+              sent: false,
+              time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+              avatar: currentChat.avatar,
+              text: 'صورة رائعة!'
+            };
+            currentChat.messages.push(reply);
+            displayMessages();
+          }, 2000);
+        };
+        
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // عرض الصورة في مودال
+    function showImageModal(src) {
+      document.getElementById('modalImage').src = src;
+      document.getElementById('imageModal').classList.add('active');
+    }
+
+    // إغلاق مودال الصورة
+    function closeImageModal() {
+      document.getElementById('imageModal').classList.remove('active');
+    }
+
+    // تهيئة التطبيق
+    displayChats();
+    updateChatHeader();
+    displayMessages();
+
+    // محاكاة وصول رسائل جديدة
+    setInterval(() => {
+      if (Math.random() > 0.7) { // 30% فرصة لوصول رسالة جديدة
+        const randomChat = chats.individual[Math.floor(Math.random() * chats.individual.length)];
+        if (randomChat.id !== currentChat.id) {
+          randomChat.unread++;
+          displayChats();
+        }
+      }
+    }, 10000);
+  </script>
+</body>
+</html>
